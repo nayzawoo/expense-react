@@ -69,8 +69,9 @@ test('same-name accounts show the correct owner in records and filters, includin
   await page.route('**/api/v1/households/*/expenses', route => route.fulfill({ json: rows }))
   await page.goto('/expenses')
 
-  const filter = page.getByLabel('Account', { exact: true })
-  await expect(filter.getByRole('option')).toHaveText(['All accounts', 'KPay (NZO)', 'KPay (ATDA)'])
+  // Prefer the filter select id so row "Account" labels do not steal the locator.
+  const filter = page.locator('#filter-account')
+  await expect(filter.locator('option')).toHaveText(['All accounts', 'KPay (NZO)', 'KPay (ATDA)'])
   await expect(page.getByRole('row').filter({ hasText: 'Receipt 0' }).getByText('NZO', { exact: true })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'Receipt 1' }).getByText('ATDA', { exact: true })).toBeVisible()
   await filter.selectOption('kpay-atda')
@@ -83,5 +84,8 @@ test('same-name accounts show the correct owner in records and filters, includin
 
   await page.getByRole('button', { name: 'Add expense', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Add expense', exact: true })
-  await expect(dialog.getByLabel('Account', { exact: true }).getByRole('option')).toHaveCount(1)
+  // AccountSelect is a combobox; options mount in a listbox after the menu opens.
+  // Scope to listbox so the page filter <select> options are not counted.
+  await dialog.getByLabel('Account', { exact: true }).click()
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1)
 })

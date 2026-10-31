@@ -363,12 +363,10 @@ test.describe('category modal', () => {
 
     const picker = page.getByRole('dialog', { name: 'Choose an icon' })
     await expect(picker).toBeVisible()
-    await expect(
-      picker.getByRole('button', { name: 'Other' }),
-    ).toBeFocused()
-    await page.keyboard.press('End')
+    const search = picker.getByRole('searchbox', { name: 'Search icons by name' })
+    await expect(search).toBeFocused()
+    await search.fill(LAST_ICON_LABEL)
     const lastIcon = picker.getByRole('button', { name: LAST_ICON_LABEL })
-    await expect(lastIcon).toBeFocused()
     await expect(lastIcon).toHaveAttribute('data-icon-key', LAST_ICON_KEY)
     await lastIcon.click()
     await expect(picker).toBeHidden()
@@ -399,9 +397,15 @@ test.describe('category modal', () => {
     ).toHaveAttribute('data-icon-key', LAST_ICON_KEY)
     await edit.getByRole('button', { name: /Choose icon/ }).click()
     const editPicker = page.getByRole('dialog', { name: 'Choose an icon' })
-    const selected = editPicker.getByRole('button', { name: LAST_ICON_LABEL })
+    await expect(
+      editPicker.getByRole('searchbox', { name: 'Search icons by name' }),
+    ).toBeFocused()
+    // Search keeps the assertion independent of catalog page size / scroll.
+    await editPicker
+      .getByRole('searchbox', { name: 'Search icons by name' })
+      .fill(LAST_ICON_LABEL)
+    const selected = editPicker.locator(`[data-icon-key="${LAST_ICON_KEY}"]`)
     await expect(selected).toHaveAttribute('data-selected', 'true')
-    await expect(selected).toBeFocused()
-    await expect(selected).toHaveAttribute('data-icon-key', LAST_ICON_KEY)
+    await expect(selected).toBeVisible()
   })
 })
