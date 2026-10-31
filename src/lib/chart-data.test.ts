@@ -86,7 +86,7 @@ describe('toPaceChartPoints', () => {
 describe('category share points', () => {
   const rows: CategoryBreakdownRow[] = [
     {
-      category: { id: 'food', name: 'Food' },
+      category: { id: 'food', name: 'Food', color: '#e879f9' },
       amount: '500',
       sharePercent: '62.5',
     },
@@ -105,6 +105,7 @@ describe('category share points', () => {
   it('keeps exact amount and share strings for display', () => {
     const points = toCategorySharePoints(rows, 'MMK')
     expect(points[0]?.amounts.amount).toBe('500')
+    expect(points[0]?.color).toBe('#e879f9')
     expect(points[0]?.amounts.share).toBe('62.5')
     expect(points[1]?.value).toBe(0)
     expect(points[1]?.amount).toBe('0')
@@ -189,7 +190,7 @@ describe('toCategoryChangeChartPoints', () => {
     const changes: CategoryChanges = {
       increased: [
         {
-          category: { id: 'food', name: 'Food' },
+          category: { id: 'food', name: 'Food', color: '#e879f9' },
           currentAmount: '500',
           previousAmount: '200',
           difference: '300',
@@ -211,6 +212,7 @@ describe('toCategoryChangeChartPoints', () => {
     const rows = toCategoryChangeChartPoints(changes, 'MMK')
     expect(rows).toHaveLength(2)
     expect(rows[0]?.amounts.current).toBe('500')
+    expect(rows[0]?.color).toBe('#e879f9')
     expect(rows[0]?.amounts.previous).toBe('200')
     expect(rows[1]?.current).toBe(0)
     expect(rows[1]?.amounts.current).toBe('0')

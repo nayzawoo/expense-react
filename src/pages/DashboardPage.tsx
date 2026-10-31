@@ -152,6 +152,7 @@ export function DashboardPage() {
         <SummaryMetric
           loading={loading}
           label={t('dashboard.totalBalance')}
+          tone="balance"
           value={
             dashboard
               ? formatMoney(dashboard.totalBalance, currency)
@@ -162,6 +163,7 @@ export function DashboardPage() {
         <SummaryMetric
           loading={loading}
           label={t('dashboard.expense')}
+          tone="expense"
           value={
             dashboard
               ? formatMoney(dashboard.overview.expense, currency)
@@ -172,6 +174,7 @@ export function DashboardPage() {
         <SummaryMetric
           loading={loading}
           label={t('dashboard.income')}
+          tone="income"
           value={
             dashboard
               ? formatMoney(dashboard.overview.income, currency)
@@ -182,6 +185,7 @@ export function DashboardPage() {
         <SummaryMetric
           loading={loading}
           label={t('dashboard.net')}
+          tone="net"
           value={
             dashboard ? formatMoney(dashboard.overview.net, currency) : undefined
           }
@@ -401,7 +405,7 @@ export function DashboardPage() {
                       className={cn(
                         'shrink-0 text-sm font-medium',
                         activity.kind === 'EXPENSE' && 'text-destructive',
-                        activity.kind === 'INCOME' && 'text-foreground',
+                        activity.kind === 'INCOME' && 'text-emerald-700 dark:text-emerald-400',
                       )}
                     >
                       {formatMoney(activity.amount, activity.currency || currency)}
@@ -428,15 +432,29 @@ function SummaryMetric({
   value,
   hint,
   icon,
+  tone = 'balance',
 }: {
   loading: boolean
   label: string
   value?: string
   hint?: string
   icon?: ReactNode
+  tone?: 'balance' | 'expense' | 'income' | 'net'
 }) {
+  const accent = {
+    balance: 'var(--chart-1)',
+    expense: 'var(--chart-3)',
+    income: 'var(--chart-2)',
+    net: 'var(--chart-4)',
+  }[tone]
   return (
-    <Card>
+    <Card
+      style={{
+        borderTopColor: accent,
+        borderTopWidth: 3,
+        background: `linear-gradient(135deg, color-mix(in oklch, ${accent} 7%, var(--card)), var(--card))`,
+      }}
+    >
       <CardHeader className="pb-2">
         <CardDescription className="flex items-center gap-2">
           {icon}
@@ -468,7 +486,17 @@ function ActivityKindBadge({ kind }: { kind: string }) {
     )
 
   return (
-    <Badge variant="secondary" className="gap-1 font-normal">
+    <Badge
+      variant="secondary"
+      className={cn(
+        'gap-1 font-normal',
+        kind === 'INCOME'
+          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+          : kind === 'TRANSFER'
+            ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400'
+            : 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
+      )}
+    >
       {icon}
       {label}
     </Badge>

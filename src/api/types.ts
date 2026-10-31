@@ -129,14 +129,19 @@ export type DashboardSnapshot = {
   recentActivity: DashboardActivity[]
 }
 
+export type CategoryRef = NamedRef & {
+  color?: string | null
+  iconKey?: string | null
+}
+
 export type CategoryBreakdownRow = {
-  category: NamedRef
+  category: CategoryRef
   amount: string
   sharePercent: string
 }
 
 export type CategoryChangeRow = {
-  category: NamedRef
+  category: CategoryRef
   currentAmount: string
   previousAmount: string
   difference: string

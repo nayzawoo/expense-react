@@ -14,7 +14,7 @@ import {
 import { PageEmptyState } from '@/components/PageEmptyState'
 import { ChartTooltip } from '@/components/charts/ChartTooltip'
 import { ChartViewport } from '@/components/charts/ChartViewport'
-import { CHART_SERIES, CHART_SLICE_COLORS } from '@/components/charts/chart-theme'
+import { CHART_SERIES } from '@/components/charts/chart-theme'
 import type { CategoryBreakdownRow } from '@/api/types'
 import {
   chartTickLabel,
@@ -101,10 +101,10 @@ export function CategoryShareChart({
                 radius={[0, 4, 4, 0]}
                 maxBarSize={28}
               >
-                {pieRows.map((row, index) => (
+                {pieRows.map((row) => (
                   <Cell
                     key={row.id}
-                    fill={CHART_SLICE_COLORS[index % CHART_SLICE_COLORS.length]}
+                    fill={row.color}
                   />
                 ))}
               </Bar>
@@ -123,10 +123,10 @@ export function CategoryShareChart({
               paddingAngle={1}
               isAnimationActive={false}
             >
-              {pieRows.map((row, index) => (
+              {pieRows.map((row) => (
                 <Cell
                   key={row.id}
-                  fill={CHART_SLICE_COLORS[index % CHART_SLICE_COLORS.length]}
+                  fill={row.color}
                 />
               ))}
             </Pie>
@@ -136,20 +136,15 @@ export function CategoryShareChart({
       )}
       {showLegend ? (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
-          {points.map((row) => {
-            const pieIndex = pieRows.findIndex((item) => item.id === row.id)
-            return (
+          {points.map((row) => (
             <li
               key={row.id}
-              className="flex min-w-0 max-w-full items-baseline gap-2"
+              className="flex min-w-0 max-w-full items-center gap-2"
             >
               <span
-                className="mt-0.5 size-2.5 shrink-0 rounded-sm"
+                className="size-2.5 shrink-0 rounded-full"
                 style={{
-                  background:
-                    pieIndex >= 0
-                      ? CHART_SLICE_COLORS[pieIndex % CHART_SLICE_COLORS.length]
-                      : 'var(--muted)',
+                  backgroundColor: row.color,
                 }}
                 aria-hidden
               />
@@ -159,8 +154,7 @@ export function CategoryShareChart({
                 {row.sharePercent ? ` · ${row.sharePercent}%` : null}
               </span>
             </li>
-            )
-          })}
+          ))}
         </ul>
       ) : null}
     </figure>

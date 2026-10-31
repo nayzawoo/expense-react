@@ -9,6 +9,8 @@ import type {
   SpendingPacePoint,
 } from '@/api/types'
 
+import { categoryColor } from '@/lib/category-color'
+
 /** Convert an API decimal string for chart geometry only. Null/blank/non-finite stay gaps. */
 export function toChartNumber(value: string | null | undefined): number | null {
   if (value == null || value === '') {
@@ -35,6 +37,7 @@ export type PaceChartPoint = ChartDatum & {
 export type CategorySharePoint = ChartDatum & {
   id: string
   name: string
+  color: string
   value: number | null
   amount: string
   sharePercent: string
@@ -55,6 +58,7 @@ export type TrendChartPoint = ChartDatum & {
 }
 
 export type CategoryChangeChartPoint = ChartDatum & {
+  color: string
   id: string
   name: string
   current: number | null
@@ -98,6 +102,7 @@ export function toCategorySharePoints(
   return rows.map((row) => ({
     id: row.category.id,
     name: row.category.name,
+    color: categoryColor(row.category),
     value: toChartNumber(row.amount),
     amount: row.amount,
     sharePercent: row.sharePercent,
@@ -204,6 +209,7 @@ function toChangePoint(
   return {
     id: row.category.id,
     name: row.category.name,
+    color: categoryColor(row.category),
     current: toChartNumber(row.currentAmount),
     previous: toChartNumber(row.previousAmount),
     difference: row.difference,

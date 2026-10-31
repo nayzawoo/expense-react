@@ -14,6 +14,7 @@ import { isApiError } from '@/api/errors'
 import { fetchAnalytics } from '@/api/reports'
 import type { AnalyticsSnapshot, CategoryChangeRow } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
+import { CategoryLabel } from '@/components/categories/CategoryLabel'
 import { CategoryChangesChart } from '@/components/charts/CategoryChangesChart'
 import { CategoryShareChart } from '@/components/charts/CategoryShareChart'
 import { MonthlyTrendChart } from '@/components/charts/MonthlyTrendChart'
@@ -185,6 +186,7 @@ export function ReportsPage() {
         <SummaryMetric
           loading={loading}
           label={t('reports.expense')}
+          tone="expense"
           value={
             analytics
               ? formatMoney(analytics.overview.expense, currency)
@@ -195,6 +197,7 @@ export function ReportsPage() {
         <SummaryMetric
           loading={loading}
           label={t('reports.income')}
+          tone="income"
           value={
             analytics
               ? formatMoney(analytics.overview.income, currency)
@@ -205,6 +208,7 @@ export function ReportsPage() {
         <SummaryMetric
           loading={loading}
           label={t('reports.net')}
+          tone="net"
           value={
             analytics ? formatMoney(analytics.overview.net, currency) : undefined
           }
@@ -337,7 +341,7 @@ export function ReportsPage() {
                       {analytics.categoryBreakdown.map((row) => (
                         <TableRow key={row.category.id}>
                           <TableCell className="font-medium">
-                            {row.category.name}
+                            <CategoryLabel category={row.category} />
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
                             {formatMoney(row.amount, currency)}
@@ -538,7 +542,7 @@ function CategoryChangesCard({
                 <TableRow key={row.category.id}>
                   <TableCell className="font-medium">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span>{row.category.name}</span>
+                      <CategoryLabel category={row.category} />
                       {row.isNew ? (
                         <Badge variant="outline">{t('reports.newCategory')}</Badge>
                       ) : null}
@@ -601,15 +605,29 @@ function SummaryMetric({
   value,
   hint,
   icon,
+  tone = 'balance',
 }: {
   loading: boolean
   label: string
   value?: string
   hint?: string
   icon?: ReactNode
+  tone?: 'balance' | 'expense' | 'income' | 'net'
 }) {
+  const accent = {
+    balance: 'var(--chart-1)',
+    expense: 'var(--chart-3)',
+    income: 'var(--chart-2)',
+    net: 'var(--chart-4)',
+  }[tone]
   return (
-    <Card>
+    <Card
+      style={{
+        borderTopColor: accent,
+        borderTopWidth: 3,
+        background: `linear-gradient(135deg, color-mix(in oklch, ${accent} 7%, var(--card)), var(--card))`,
+      }}
+    >
       <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
         <CardDescription>{label}</CardDescription>
         {icon}

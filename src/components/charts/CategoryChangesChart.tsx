@@ -1,6 +1,6 @@
 import { PieChart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Bar, BarChart, CartesianGrid, Legend, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Legend, XAxis, YAxis } from 'recharts'
 
 import { PageEmptyState } from '@/components/PageEmptyState'
 import { ChartTooltip } from '@/components/charts/ChartTooltip'
@@ -77,12 +77,18 @@ export function CategoryChangesChart({
           />
           <ChartTooltip />
           <Legend
-            wrapperStyle={{ fontSize: '12px' }}
-            formatter={(value) =>
-              value === 'previous'
-                ? t('charts.series.previous')
-                : t('charts.series.current')
-            }
+            content={() => (
+              <ul className="flex justify-center gap-4 pt-3 text-xs text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <span className="size-2.5 rounded-sm bg-current opacity-30" aria-hidden />
+                  {t('charts.series.previous')}
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-2.5 rounded-sm bg-current" aria-hidden />
+                  {t('charts.series.current')}
+                </li>
+              </ul>
+            )}
           />
           <Bar
             dataKey="previous"
@@ -91,7 +97,11 @@ export function CategoryChangesChart({
             isAnimationActive={false}
             radius={[0, 4, 4, 0]}
             maxBarSize={16}
-          />
+          >
+            {data.map((row) => (
+              <Cell key={row.id} fill={row.color} fillOpacity={0.3} />
+            ))}
+          </Bar>
           <Bar
             dataKey="current"
             name="current"
@@ -99,7 +109,11 @@ export function CategoryChangesChart({
             isAnimationActive={false}
             radius={[0, 4, 4, 0]}
             maxBarSize={16}
-          />
+          >
+            {data.map((row) => (
+              <Cell key={row.id} fill={row.color} />
+            ))}
+          </Bar>
         </BarChart>
       </ChartViewport>
     </figure>
