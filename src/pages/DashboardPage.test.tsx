@@ -159,7 +159,7 @@ async function fillCreateForm(
   dialog: HTMLElement,
   values: { amount: string; note?: string; date?: string } = { amount: '10' },
 ) {
-  const date = within(dialog).getByLabelText('Date')
+  const date = await within(dialog).findByLabelText('Date')
   await user.clear(date)
   await user.type(date, values.date ?? '2026-10-19')
   await user.type(within(dialog).getByLabelText(/Amount/), values.amount)

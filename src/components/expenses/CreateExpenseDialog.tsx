@@ -96,12 +96,7 @@ export function CreateExpenseDialog({ onCreated }: CreateExpenseDialogProps) {
     if (!open) {
       return
     }
-    const frame = window.requestAnimationFrame(() => {
-      void loadRefs()
-    })
-    return () => {
-      window.cancelAnimationFrame(frame)
-    }
+    void loadRefs()
   }, [open, loadRefs])
 
   function dismissDialog() {
