@@ -43,6 +43,10 @@
     "loadError": "Dashboard ကို ဖွင့်မရပါ။ ပြန်စမ်းကြည့်ပါ။",
     "totalBalance": "စုစုပေါင်း လက်ကျန်",
     "expense": "အသုံးစရိတ်",
+    "expenseThisMonth": "ဒီလ အသုံးစရိတ်",
+    "expensePreviousMonth": "အရင်လ အသုံးစရိတ်",
+    "expenseToday": "ယနေ့ အသုံးစရိတ်",
+    "notAvailable": "မရှိပါ",
     "income": "ဝင်ငွေ",
     "net": "အသားတင်",
     "balances": "အကောင့် လက်ကျန်များ",
@@ -101,7 +105,7 @@
     },
     "filters": {
       "title": "Filter",
-      "hint": "အကောင့်၊ ရက်စွဲနဲ့ စာသားအလိုက် ရှာနိုင်ပါတယ်။",
+      "hint": "အကောင့်၊ Category နဲ့ စာသားအလိုက် ရှာနိုင်ပါတယ်။",
       "search": "ရှာဖွေရန်",
       "searchPlaceholder": "မှတ်ချက်၊ အကောင့်၊ Category…",
       "allAccounts": "အကောင့်အားလုံး",
@@ -109,6 +113,12 @@
       "from": "စရက်",
       "to": "ဆုံးရက်",
       "none": "ရွေးထားတဲ့ Filter နဲ့ ကိုက်တဲ့ အသုံးစရိတ် မတွေ့ပါ။"
+    },
+    "monthPagination": {
+      "previous": "အရင်လ",
+      "next": "နောက်လ",
+      "current": "ဒီလ",
+      "empty": "{{month}} မှာ အသုံးစရိတ် မရှိပါ။"
     },
     "form": {
       "createTitle": "အသုံးစရိတ် ထည့်ရန်",
@@ -611,6 +621,8 @@
   },
   "charts": {
     "notAvailable": "အချက်အလက် မရှိပါ",
+    "total": "စုစုပေါင်း",
+    "otherCategories": "အခြား",
     "series": {
       "current": "လက်ရှိ",
       "previous": "ယခင်",

@@ -43,6 +43,10 @@
     "loadError": "Could not load the dashboard summary.",
     "totalBalance": "Total balance",
     "expense": "Expense",
+    "expenseThisMonth": "Expense this month",
+    "expensePreviousMonth": "Expense previous month",
+    "expenseToday": "Expense today",
+    "notAvailable": "Not available",
     "income": "Income",
     "net": "Net",
     "balances": "Account balances",
@@ -110,6 +114,12 @@
       "from": "From",
       "to": "To",
       "none": "No expenses match these filters."
+    },
+    "monthPagination": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "current": "This month",
+      "empty": "No posted expenses in {{month}}."
     },
     "form": {
       "createTitle": "Add expense",
@@ -676,6 +686,8 @@
   },
   "charts": {
     "notAvailable": "Not available",
+    "total": "Total",
+    "otherCategories": "Other",
     "series": {
       "current": "Current",
       "previous": "Previous",

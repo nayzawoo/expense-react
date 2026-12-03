@@ -49,8 +49,11 @@ describe('ReportsPage', () => {
       await screen.findByRole('heading', { name: 'Reports' }),
     ).toBeInTheDocument()
     expect(screen.getAllByText('800 MMK').length).toBeGreaterThan(0)
-    expect(screen.getByText('1,200 MMK')).toBeInTheDocument()
-    expect(screen.getAllByText('400 MMK').length).toBeGreaterThan(0)
+    expect(screen.queryByText('1,200 MMK')).not.toBeInTheDocument()
+    expect(screen.queryByText('400 MMK')).not.toBeInTheDocument()
+    expect(screen.queryByText('Income')).not.toBeInTheDocument()
+    expect(screen.queryByText('Net')).not.toBeInTheDocument()
+    expect(screen.queryByText('Prior 5-month avg')).not.toBeInTheDocument()
     expect(screen.getByText(/As of 2026-10-19/)).toBeInTheDocument()
     expect(screen.getAllByText('Food').length).toBeGreaterThan(0)
     expect(screen.getByText('62.5%')).toBeInTheDocument()
@@ -154,6 +157,13 @@ describe('ReportsPage', () => {
           ...sampleAnalytics.overview,
           expense: '100',
         },
+        categoryBreakdown: [
+          {
+            category: sampleAnalytics.categoryBreakdown[0]!.category,
+            amount: '100',
+            sharePercent: '100',
+          },
+        ],
         monthlyTrend: [
           {
             month: '2026-09',

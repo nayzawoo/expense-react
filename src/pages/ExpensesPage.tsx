@@ -1,5 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-import { Filter, Pencil, PlusCircle, Receipt, Search } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Pencil,
+  PlusCircle,
+  Receipt,
+  Search,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -51,7 +59,12 @@ import {
 } from '@/components/ui/table'
 import { expenseErrorKey } from '@/lib/expense-errors'
 import { CategoryIconView } from '@/lib/category-icons'
-import { formatExpenseDate, groupExpensesByDate } from '@/lib/expense-groups'
+import {
+  formatExpenseDate,
+  formatExpenseMonth,
+  groupExpensesByDate,
+  shiftYearMonth,
+} from '@/lib/expense-groups'
 import { householdToday } from '@/lib/household-date'
 import { formatMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -64,8 +77,10 @@ const selectClassName = cn(
 type FormMode = 'create' | 'edit'
 
 export function ExpensesPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { household } = useAuth()
+  const today = householdToday(household?.timezone || 'Asia/Yangon')
+  const currentMonth = today.slice(0, 7)
 
   const [expenses, setExpenses] = useState<Expense[] | null>(null)
   const [accounts, setAccounts] = useState<Account[]>([])
@@ -77,8 +92,7 @@ export function ExpensesPage() {
   const [query, setQuery] = useState('')
   const [accountFilter, setAccountFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth)
 
   const [formOpen, setFormOpen] = useState(false)
   const [formMode, setFormMode] = useState<FormMode>('create')
@@ -132,22 +146,22 @@ export function ExpensesPage() {
     [accounts],
   )
 
-  const filtered = useMemo(() => {
+  const monthExpenses = useMemo(() => {
     if (!expenses) {
       return []
     }
+    return expenses.filter((expense) =>
+      expense.effectiveDate.startsWith(selectedMonth),
+    )
+  }, [expenses, selectedMonth])
+
+  const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return expenses.filter((expense) => {
+    return monthExpenses.filter((expense) => {
       if (accountFilter !== 'all' && expense.account.id !== accountFilter) {
         return false
       }
       if (categoryFilter !== 'all' && expense.category.id !== categoryFilter) {
-        return false
-      }
-      if (fromDate && expense.effectiveDate < fromDate) {
-        return false
-      }
-      if (toDate && expense.effectiveDate > toDate) {
         return false
       }
       if (!needle) {
@@ -165,9 +179,17 @@ export function ExpensesPage() {
         .toLowerCase()
       return haystack.includes(needle)
     })
-  }, [expenses, query, accountFilter, categoryFilter, fromDate, toDate, accountById])
+  }, [monthExpenses, query, accountFilter, categoryFilter, accountById])
 
   const dateGroups = useMemo(() => groupExpensesByDate(filtered), [filtered])
+  const monthlyTotal = useMemo(
+    () =>
+      filtered.reduce((sum, expense) => {
+        const numeric = Number(expense.amount)
+        return Number.isFinite(numeric) ? sum + numeric : sum
+      }, 0),
+    [filtered],
+  )
   const categoryById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
@@ -176,7 +198,11 @@ export function ExpensesPage() {
     () => categories.filter((category) => category.status === 'ACTIVE'),
     [categories],
   )
-  const today = householdToday(household?.timezone || 'Asia/Yangon')
+  const locale = i18n.resolvedLanguage ?? i18n.language
+  const selectedMonthLabel = formatExpenseMonth(selectedMonth, locale)
+  const isCurrentMonth = selectedMonth >= currentMonth
+  const hasActiveFilters =
+    query.trim() !== '' || accountFilter !== 'all' || categoryFilter !== 'all'
 
   function openCreate() {
     setFormMode('create')
@@ -237,6 +263,7 @@ export function ExpensesPage() {
           beneficiaryId: values.beneficiaryId,
           note: values.note || undefined,
         })
+        setSelectedMonth(values.effectiveDate.slice(0, 7))
         toast.success(t('common.toast.created'))
       } else if (selected) {
         await replaceExpense(
@@ -325,8 +352,8 @@ export function ExpensesPage() {
           </CardTitle>
           <CardDescription>{t('expenses.filters.hint')}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-          <div className="grid gap-2 xl:col-span-2">
+        <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-2 md:col-span-2">
             <Label htmlFor="expense-search">{t('expenses.filters.search')}</Label>
             <div className="relative">
               <Search
@@ -376,40 +403,67 @@ export function ExpensesPage() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-2 xl:col-span-1 md:col-span-2">
-            <div className="grid gap-2">
-              <Label htmlFor="filter-from">{t('expenses.filters.from')}</Label>
-              <Input
-                id="filter-from"
-                type="date"
-                value={fromDate}
-                onChange={(event) => setFromDate(event.target.value)}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="filter-to">{t('expenses.filters.to')}</Label>
-              <Input
-                id="filter-to"
-                type="date"
-                value={toDate}
-                onChange={(event) => setToDate(event.target.value)}
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Receipt className="size-4" aria-hidden />
-            {t('expenses.title')}
-          </CardTitle>
-          <CardDescription>
-            {household
-              ? `${household.name} · ${currency}`
-              : t('expenses.subtitle')}
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="size-4" aria-hidden />
+              {t('expenses.title')}
+            </CardTitle>
+            <CardDescription className="tabular-nums">
+              {household
+                ? `${household.name} · ${formatMoney(String(Math.round(monthlyTotal)), currency)}`
+                : t('expenses.subtitle')}
+            </CardDescription>
+          </div>
+
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="navigation"
+            aria-label={selectedMonthLabel}
+          >
+            {!isCurrentMonth ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedMonth(currentMonth)}
+              >
+                {t('expenses.monthPagination.current')}
+              </Button>
+            ) : null}
+            <div className="inline-flex items-center rounded-lg border border-input bg-background">
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t('expenses.monthPagination.previous')}
+                onClick={() =>
+                  setSelectedMonth((month) => shiftYearMonth(month, -1))
+                }
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </Button>
+              <span className="min-w-32 px-2 text-center text-sm font-medium tabular-nums">
+                {selectedMonthLabel}
+              </span>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t('expenses.monthPagination.next')}
+                disabled={isCurrentMonth}
+                onClick={() =>
+                  setSelectedMonth((month) => shiftYearMonth(month, 1))
+                }
+              >
+                <ChevronRight className="size-4" aria-hidden />
+              </Button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -531,9 +585,13 @@ export function ExpensesPage() {
             <PageEmptyState
               icon={Receipt}
               message={
-                expenses && expenses.length > 0
+                hasActiveFilters && monthExpenses.length > 0
                   ? t('expenses.filters.none')
-                  : t('expenses.empty')
+                  : expenses && expenses.length > 0
+                    ? t('expenses.monthPagination.empty', {
+                        month: selectedMonthLabel,
+                      })
+                    : t('expenses.empty')
               }
             />
           )}

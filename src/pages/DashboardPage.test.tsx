@@ -169,32 +169,39 @@ async function fillCreateForm(
 }
 
 describe('DashboardPage', () => {
-  it('renders balances and recent activity from the dashboard API', async () => {
+  it('renders expense metrics and recent activity while hiding balance, income, and net', async () => {
     useAuthMock.mockReturnValue(authValue())
-    fetchDashboardMock.mockResolvedValue(sampleDashboard)
+    fetchDashboardMock.mockResolvedValue({
+      ...sampleDashboard,
+      overview: {
+        ...sampleDashboard.overview,
+        previousSamePeriodExpense: '200',
+      },
+    })
 
     renderWithProviders(<DashboardPage />)
 
-    expect(await screen.findByText('1,200 MMK')).toBeInTheDocument()
+    expect(await screen.findByText('Expense this month')).toBeInTheDocument()
+    expect(screen.getByText('Expense previous month')).toBeInTheDocument()
+    expect(screen.getByText('Expense today')).toBeInTheDocument()
     expect(screen.getAllByText('350 MMK').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('500 MMK').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('150 MMK').length).toBeGreaterThan(0)
-    expect(screen.getByText('1,250 MMK')).toBeInTheDocument()
-    expect(screen.getByText('-50 MMK')).toBeInTheDocument()
+    expect(screen.getAllByText('200 MMK').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('50 MMK').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Total balance')).not.toBeInTheDocument()
+    expect(screen.queryByText('Account balances')).not.toBeInTheDocument()
+    expect(screen.queryByText('Income and expense')).not.toBeInTheDocument()
+    expect(screen.queryByText('1,200 MMK')).not.toBeInTheDocument()
+    expect(screen.queryByText('1,250 MMK')).not.toBeInTheDocument()
     expect(screen.getByText(/Groceries/)).toBeInTheDocument()
     expect(screen.getByText('Cash → Wallet')).toBeInTheDocument()
     expect(screen.getByText(/2026-10-01 – 2026-10-19/)).toBeInTheDocument()
     expect(screen.getAllByText('Spending pace').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Spending by category').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Income and expense').length).toBeGreaterThan(0)
     expect(
       document.querySelector('[data-chart="spending-pace"] svg'),
     ).toBeTruthy()
     expect(
       document.querySelector('[data-chart="category-share"] svg'),
-    ).toBeTruthy()
-    expect(
-      document.querySelector('[data-chart="income-expense"] svg'),
     ).toBeTruthy()
     expect(fetchDashboardMock).toHaveBeenCalledWith(sampleHousehold.id)
   })
@@ -213,10 +220,7 @@ describe('DashboardPage', () => {
     renderWithProviders(<DashboardPage />)
 
     expect(
-      await screen.findByText('No account balances to show yet.'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('No recent activity in this period.'),
+      await screen.findByText('No recent activity in this period.'),
     ).toBeInTheDocument()
     expect(
       screen.getByText('No spending-pace points for this period.'),
@@ -224,6 +228,8 @@ describe('DashboardPage', () => {
     expect(
       screen.getByText('No category spending to chart for this period.'),
     ).toBeInTheDocument()
+    expect(screen.getByText('Not available')).toBeInTheDocument()
+    expect(screen.getByText('0 MMK')).toBeInTheDocument()
   })
 
   it('shows an error and retries a failed load', async () => {
@@ -242,7 +248,7 @@ describe('DashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     await waitFor(() => {
-      expect(screen.getByText('1,200 MMK')).toBeInTheDocument()
+      expect(screen.getAllByText('350 MMK').length).toBeGreaterThan(0)
     })
     expect(fetchDashboardMock).toHaveBeenCalledTimes(2)
   })
@@ -269,7 +275,7 @@ describe('DashboardPage', () => {
     )
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     expect(screen.getByRole('button', { name: 'Add expense' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Add expense' })).toBeNull()
     expect(listAccountsMock).not.toHaveBeenCalled()
@@ -328,7 +334,7 @@ describe('DashboardPage', () => {
     createExpenseMock.mockResolvedValue({})
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     const dialog = await openCreate(user)
     await fillCreateForm(user, dialog, { amount: '10', note: 'Market' })
     await user.click(within(dialog).getByRole('button', { name: 'Save expense' }))
@@ -349,8 +355,7 @@ describe('DashboardPage', () => {
         screen.queryByRole('dialog', { name: 'Add expense' }),
       ).not.toBeInTheDocument()
     })
-    expect(await screen.findByText('1,190 MMK')).toBeInTheDocument()
-    expect(screen.getByText(/Market/)).toBeInTheDocument()
+    expect(await screen.findByText(/Market/)).toBeInTheDocument()
     expect(screen.getAllByText('360 MMK').length).toBeGreaterThan(0)
     expect(fetchDashboardMock).toHaveBeenCalledTimes(2)
     expect(screen.getByTestId('pathname')).toHaveTextContent('/')
@@ -366,7 +371,7 @@ describe('DashboardPage', () => {
       .mockResolvedValueOnce({})
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     const dialog = await openCreate(user)
     await fillCreateForm(user, dialog, { amount: '10', note: 'Market' })
     await user.click(within(dialog).getByRole('button', { name: 'Save expense' }))
@@ -408,7 +413,7 @@ describe('DashboardPage', () => {
     )
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     const dialog = await openCreate(user)
     await fillCreateForm(user, dialog, { amount: '10' })
     await user.click(within(dialog).getByRole('button', { name: 'Save expense' }))
@@ -440,7 +445,7 @@ describe('DashboardPage', () => {
     createExpenseMock.mockResolvedValue({})
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     const dialog = await openCreate(user)
     await fillCreateForm(user, dialog, { amount: '10' })
     await user.click(within(dialog).getByRole('button', { name: 'Save expense' }))
@@ -474,7 +479,7 @@ describe('DashboardPage', () => {
       .mockResolvedValueOnce([{ ...sampleAccounts[0]!, name: 'Fresh Cash' }])
 
     const view = renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     await openCreate(user)
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -563,7 +568,7 @@ describe('DashboardPage', () => {
     listBeneficiariesMock.mockResolvedValue(sampleBeneficiaries)
 
     renderDashboard()
-    await screen.findByText('1,200 MMK')
+    await screen.findByText('Expense this month')
     const dialog = await openCreate(user)
     expect(
       await within(dialog).findByText('Something went wrong with this expense.'),

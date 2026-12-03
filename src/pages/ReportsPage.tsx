@@ -182,7 +182,7 @@ export function ReportsPage() {
         />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <SummaryMetric
           loading={loading}
           label={t('reports.expense')}
@@ -191,26 +191,6 @@ export function ReportsPage() {
             analytics
               ? formatMoney(analytics.overview.expense, currency)
               : undefined
-          }
-          icon={<ArrowDownRight className="size-4" aria-hidden />}
-        />
-        <SummaryMetric
-          loading={loading}
-          label={t('reports.income')}
-          tone="income"
-          value={
-            analytics
-              ? formatMoney(analytics.overview.income, currency)
-              : undefined
-          }
-          icon={<ArrowUpRight className="size-4" aria-hidden />}
-        />
-        <SummaryMetric
-          loading={loading}
-          label={t('reports.net')}
-          tone="net"
-          value={
-            analytics ? formatMoney(analytics.overview.net, currency) : undefined
           }
           hint={
             analytics?.overview.elapsedDayAverage
@@ -222,20 +202,7 @@ export function ReportsPage() {
                 })
               : undefined
           }
-        />
-        <SummaryMetric
-          loading={loading}
-          label={t('reports.previousAverage')}
-          value={
-            analytics?.overview.previousFiveMonthAverage
-              ? formatMoney(
-                  analytics.overview.previousFiveMonthAverage,
-                  currency,
-                )
-              : analytics
-                ? t('reports.notAvailable')
-                : undefined
-          }
+          icon={<ArrowDownRight className="size-4" aria-hidden />}
         />
       </div>
 
@@ -317,44 +284,12 @@ export function ReportsPage() {
             {loading ? (
               <PageLoading />
             ) : analytics ? (
-              <>
-                <CategoryShareChart
-                  rows={analytics.categoryBreakdown}
-                  currency={currency}
-                  title={t('reports.categoryBreakdown')}
-                  emptyLabel={t('reports.categoryBreakdownEmpty')}
-                />
-                {analytics.categoryBreakdown.length > 0 ? (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>{t('reports.fields.category')}</TableHead>
-                        <TableHead className="text-right">
-                          {t('reports.fields.amount')}
-                        </TableHead>
-                        <TableHead className="text-right">
-                          {t('reports.fields.share')}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {analytics.categoryBreakdown.map((row) => (
-                        <TableRow key={row.category.id}>
-                          <TableCell className="font-medium">
-                            <CategoryLabel category={row.category} />
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatMoney(row.amount, currency)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {row.sharePercent}%
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                ) : null}
-              </>
+              <CategoryShareChart
+                rows={analytics.categoryBreakdown}
+                currency={currency}
+                title={t('reports.categoryBreakdown')}
+                emptyLabel={t('reports.categoryBreakdownEmpty')}
+              />
             ) : (
               <PageEmptyState
                 icon={PieChart}
